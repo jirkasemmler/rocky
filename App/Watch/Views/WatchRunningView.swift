@@ -24,7 +24,7 @@ struct WatchRunningView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.center)
-                Text(isLuminanceReduced ? "\(s.displaySeconds / 60):––" : Format.clock(s.remainingInPhase))
+                countdown(s)
                     .font(.system(size: 64, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(color(s.phase?.kind))
@@ -54,6 +54,19 @@ struct WatchRunningView: View {
             }
         } else {
             ProgressView()
+        }
+    }
+
+    /// Big phase countdown. In Always On (wrist down) SwiftUI redraws the view only about
+    /// once a minute, so a plain `Text` would freeze; a timer-styled `Text` is redrawn by
+    /// the system every second even then, so the seconds stay visible.
+    @ViewBuilder
+    private func countdown(_ s: EngineSnapshot) -> some View {
+        if isLuminanceReduced, s.status == .running, s.remainingInPhase > 0 {
+            let now = Date()
+            Text(timerInterval: now...now.addingTimeInterval(s.remainingInPhase), countsDown: true)
+        } else {
+            Text(Format.clock(s.remainingInPhase))
         }
     }
 
