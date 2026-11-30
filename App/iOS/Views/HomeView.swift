@@ -98,6 +98,8 @@ struct HomeView: View {
                 Label("Odloženo: \(reason.label)", systemImage: "moon.zzz.fill")
                     .font(.title2.bold())
                 Button("Zrušit odložení") { store.cancelPostponementToday() }
+            } else if let missed = state.weekCatchUpDay {
+                weekCatchUp(state, missed: missed)
             } else {
                 Label("Dnes je volno", systemImage: "leaf.fill")
                     .font(.title.bold())
@@ -124,6 +126,27 @@ struct HomeView: View {
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.quaternary, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    /// Rest day without debt, but a day of this week was missed: offer to catch it up so it
+    /// still counts for the week (a bonus would not).
+    @ViewBuilder
+    private func weekCatchUp(_ state: PlannerState, missed: Date) -> some View {
+        let title = Format.weekCatchUpTitle(missed)
+        let name = LocalizedText.workoutName(state.nextWorkoutID)
+        let plan = WorkoutPlan(workout: store.workout(state.nextWorkoutID), intervals: store.settings.intervals)
+        Text(title)
+            .font(.largeTitle.bold())
+        Text("Dnes je volno, ale tenhle den ti v týdnu chybí. \(name) · \(Format.rounds(store.settings.intervals.rounds)) · cca \(Format.minutes(plan.plannedDuration))")
+            .foregroundStyle(.secondary)
+        NavigationLink(value: PreviewRoute(workoutID: state.nextWorkoutID, kind: .catchUp, roundsOverride: nil,
+                                           title: "\(title): \(name)")) {
+            Label("Začít trénink", systemImage: "play.fill")
+                .font(.title2.bold())
+                .frame(maxWidth: .infinity, minHeight: 64)
+        }
+        .buttonStyle(.borderedProminent)
+        .accessibilityIdentifier("startToday")
     }
 
     private func remindersRow(_ reminders: [Reminder]) -> some View {

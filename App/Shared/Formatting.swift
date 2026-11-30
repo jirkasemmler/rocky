@@ -64,6 +64,16 @@ enum Format {
         }
     }
 
+    /// "Dohnat středu" for a missed day of this week.
+    static func weekCatchUpTitle(_ day: Date) -> String {
+        let accusative: [Weekday: String] = [
+            .monday: "pondělí", .tuesday: "úterý", .wednesday: "středu", .thursday: "čtvrtek",
+            .friday: "pátek", .saturday: "sobotu", .sunday: "neděli",
+        ]
+        let weekday = Weekday(rawValue: Calendar.prague.component(.weekday, from: day)) ?? .monday
+        return "Dohnat \(accusative[weekday] ?? weekday.label.lowercased())"
+    }
+
     static func dueTitle(_ due: DueWorkout) -> String {
         let name = LocalizedText.workoutName(due.workoutID)
         switch due.kind {

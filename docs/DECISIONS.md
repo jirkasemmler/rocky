@@ -200,6 +200,17 @@ Items marked **confirmed by Jiri, 2026-11-03** were reviewed and accepted by Jir
   (fallback: 3 h before). The reminders exist only after the app was opened once after install.
   Renewal needs the watch unlocked and next to the phone; without a visible watch the script
   installs the phone only, leaves the watch profiles alone and says the watch was not renewed.
+- **D-29 A missed day of this week can be caught up on a rest day without debt.** Asked by Jiri
+  2026-11-30: on Sunday the app offered only a bonus, although Wednesday or Friday had been
+  missed (a long debt keeps one owed workout, so other missed slots of the week drop out of the
+  debt, and a bonus fills no slot). Now, on a rest day without debt and without a workout yet,
+  Home and the watch offer "Dohnat <den>" for the oldest missed slot of the current Monday-first
+  week instead of the bonus. It runs the next workout of the rotation in full and is saved as
+  kind `catchUp`; the planner then marks that slot `caughtUp`, so it counts for the week and the
+  streak. Nothing is stored besides the kind (no new field, sync and server unchanged): a
+  `catchUp` session on a rest day without debt always fills the oldest missed slot of its week.
+  Not offered on planned days or with debt (the regular catch-up applies), nor for previous
+  weeks. Changes D-06 for this case. `PlannerState.weekCatchUpDay`.
 
 ## C. Not implemented yet (known gaps vs. PRD)
 

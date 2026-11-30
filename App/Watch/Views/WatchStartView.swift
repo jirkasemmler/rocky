@@ -1,7 +1,7 @@
 import SwiftUI
 import RockyCore
 
-/// Watch "Start": today's workout (or debt / bonus) and a big start button.
+/// Watch "Start": today's workout (or debt / a missed day of this week / bonus) and a big start button.
 /// Works without the phone nearby; the session syncs to the phone later.
 struct WatchStartView: View {
     @Environment(TrainingStore.self) private var store
@@ -24,6 +24,11 @@ struct WatchStartView: View {
                     startButton(id: due.workoutID, kind: due.kind.sessionKind, rounds: due.roundsOverride)
                 } else if state.completedToday {
                     Label("Hotovo", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                } else if let missed = state.weekCatchUpDay {
+                    Text(Format.weekCatchUpTitle(missed)).font(.headline).multilineTextAlignment(.center)
+                    Text(LocalizedText.workoutName(state.nextWorkoutID))
+                        .font(.footnote).foregroundStyle(.secondary)
+                    startButton(id: state.nextWorkoutID, kind: .catchUp, rounds: nil)
                 } else {
                     Text("Dnes volno").font(.headline)
                     startButton(id: state.nextWorkoutID, kind: .bonus, rounds: nil, label: "Bonus")

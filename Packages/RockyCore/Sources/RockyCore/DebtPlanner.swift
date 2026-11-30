@@ -111,6 +111,9 @@ public struct PlannerState: Sendable, Equatable {
     /// A due workout can only be postponed with a reason.
     public var canPostpone: Bool
     public var remindersToday: [Reminder]
+    /// Oldest missed slot of the current week that can still be caught up today (a rest day
+    /// without debt and no workout yet). Doing a `.catchUp` workout today fills that slot.
+    public var weekCatchUpDay: Date?
     /// Consecutive weeks with 3/3 slots done.
     public var streakWeeks: Int
     public var week: [WeekDayOverview]
@@ -189,6 +192,8 @@ public struct DebtPlanner: Sendable {
             canStartWorkout: !completedToday,
             canPostpone: !completedToday && rec.postponed == nil && rec.due != nil,
             remindersToday: reminders,
+            weekCatchUpDay: rec.due == nil && !completedToday && !rec.isSlot
+                ? oldestMissedInWeek(before: today, slotStatus: sim.slotStatus) : nil,
             streakWeeks: streak(records: sim.records, today: today),
             week: weekOverview(records: sim.records, today: today, planStart: history.planStart)
         )
@@ -274,6 +279,16 @@ public struct DebtPlanner: Sendable {
         var records: [DayRecord]
         var rotation: WorkoutID
         var debtNow: DebtStatus
+        var slotStatus: [Date: SlotStatus]
+    }
+
+    /// Oldest slot before `day` in the same Monday-first week that is missed and not owed as debt.
+    private func oldestMissedInWeek(before day: Date, slotStatus: [Date: SlotStatus]) -> Date? {
+        let week = weekStart(day)
+        return slotStatus
+            .filter { $0.key < day && weekStart($0.key) == week && $0.value == .missed }
+            .map(\.key)
+            .min()
     }
 
     private func isSlotDay(_ day: Date, planStart: Date) -> Bool {
@@ -355,6 +370,11 @@ public struct DebtPlanner: Sendable {
                     }
                 } else if isSlot {
                     slotStatus[day] = .done
+                } else if session.kind == .catchUp,
+                          let missed = oldestMissedInWeek(before: day, slotStatus: slotStatus) {
+                    // Rest day without debt: a deliberate catch-up fills a missed day of this week.
+                    slotStatus[missed] = .caughtUp(on: day)
+                    completedAsCatchUp = true
                 }
             } else if let reason = postponement, due != nil {
                 postponedApplied = reason
@@ -388,7 +408,7 @@ public struct DebtPlanner: Sendable {
         for i in records.indices where records[i].isSlot {
             records[i].slotStatus = slotStatus[records[i].day]
         }
-        return SimResult(records: records, rotation: rotation, debtNow: debtNow)
+        return SimResult(records: records, rotation: rotation, debtNow: debtNow, slotStatus: slotStatus)
     }
 
     // MARK: Streak & week
