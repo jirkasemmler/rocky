@@ -5,7 +5,6 @@ import RockyCore
 struct WatchRunningView: View {
     @Environment(WorkoutController.self) private var workout
     @Environment(WorkoutSessionService.self) private var health
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
         TabView {
@@ -57,14 +56,25 @@ struct WatchRunningView: View {
         }
     }
 
-    /// Big phase countdown. In Always On (wrist down) SwiftUI redraws the view only about
-    /// once a minute, so a plain `Text` would freeze; a timer-styled `Text` is redrawn by
-    /// the system every second even then, so the seconds stay visible.
+    /// Big phase countdown. In Always On (wrist down) a view redraws only when a `TimelineView`
+    /// asks for it: with the running HKWorkoutSession the system grants one frame per second
+    /// (`cadence == .seconds`), and it may render those frames ahead of time, so the remaining
+    /// time is computed from `context.date`, never from `Date()`. Only if the system drops to
+    /// minute updates would the seconds be stale, so then just the minutes are shown.
     @ViewBuilder
     private func countdown(_ s: EngineSnapshot) -> some View {
-        if isLuminanceReduced, s.status == .running, s.remainingInPhase > 0 {
-            let now = Date()
-            Text(timerInterval: now...now.addingTimeInterval(s.remainingInPhase), countsDown: true)
+        if s.status == .running, s.remainingInPhase > 0 {
+            let phaseEnd = Date().addingTimeInterval(s.remainingInPhase)
+            // Ticks just after each whole second of the countdown, so rounding up shows that second.
+            let firstTick = phaseEnd.addingTimeInterval(-s.remainingInPhase.rounded(.up) + 0.01)
+            TimelineView(.periodic(from: firstTick, by: 1)) { context in
+                let remaining = phaseEnd.timeIntervalSince(context.date)
+                if context.cadence == .minutes {
+                    Text("\(max(0, Int(remaining.rounded(.up))) / 60):––")
+                } else {
+                    Text(Format.clock(remaining))
+                }
+            }
         } else {
             Text(Format.clock(s.remainingInPhase))
         }
