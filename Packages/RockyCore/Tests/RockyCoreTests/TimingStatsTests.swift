@@ -27,14 +27,15 @@ final class TimingStatsTests: XCTestCase {
     func testSummaryPlannedVsActual() {
         let s = run(restPause: 10)
         let sum = TimingStats.summarize(s)
-        XCTAssertEqual(sum.plannedSeconds, 1140)
-        XCTAssertEqual(sum.actualSeconds, 1140 + 9 * 10)
+        // 1155 s: workout A, plank runs its catalog 45 s (D-30)
+        XCTAssertEqual(sum.plannedSeconds, 1155)
+        XCTAssertEqual(sum.actualSeconds, 1155 + 9 * 10)
         XCTAssertEqual(sum.deviationSeconds, 90)
         XCTAssertEqual(sum.pausedSeconds, 90)
         XCTAssertEqual(sum.averageRestPlanned, 20)
         XCTAssertEqual(sum.averageRestActual, 30)
         XCTAssertEqual(sum.averageRoundRestActual, 90)
-        XCTAssertEqual(sum.exerciseSecondsActual, 12 * 40)
+        XCTAssertEqual(sum.exerciseSecondsActual, 3 * (3 * 40 + 45))
         XCTAssertEqual(sum.skippedPhases, 0)
     }
 
@@ -43,9 +44,9 @@ final class TimingStatsTests: XCTestCase {
         e.start(at: t0)
         e.skip(at: t0 + 60) // skip 120 s of warm-up
         e.update(at: t0 + 5000)
-        let sum = TimingStats.summarize(timings: e.timings, plannedSeconds: 1140)
+        let sum = TimingStats.summarize(timings: e.timings, plannedSeconds: 1155)
         XCTAssertEqual(sum.skippedPhases, 1)
-        XCTAssertEqual(sum.actualSeconds, 1020)
+        XCTAssertEqual(sum.actualSeconds, 1035)
         XCTAssertEqual(sum.deviationSeconds, -120)
     }
 
@@ -98,8 +99,8 @@ final class TimingStatsTests: XCTestCase {
         let week = TimingStats.weeklyMinutes(sessions: [s1, s2], weekContaining: T.date(2026, 11, 5, 12), calendar: T.cal)
         XCTAssertEqual(week.count, 7)
         XCTAssertEqual(week[0].day, T.date(2026, 11, 2))
-        XCTAssertEqual(week[0].minutes, 19, accuracy: 0.001)
-        XCTAssertEqual(week[2].minutes, 20.5, accuracy: 0.001)
+        XCTAssertEqual(week[0].minutes, 19.25, accuracy: 0.001)
+        XCTAssertEqual(week[2].minutes, 20.75, accuracy: 0.001)
         XCTAssertEqual(week[1].minutes, 0)
     }
 }

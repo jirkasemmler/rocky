@@ -211,6 +211,27 @@ Items marked **confirmed by Jiri, 2026-11-03** were reviewed and accepted by Jir
   `catchUp` session on a rest day without debt always fills the oldest missed slot of its week.
   Not offered on planned days or with debt (the regular catch-up applies), nor for previous
   weeks. Changes D-06 for this case. `PlannerState.weekCatchUpDay`.
+- **D-30 Timed exercises run their catalog duration; the work interval is for rep exercises.**
+  Reported by Jiri 2026-12-13: he set the plank on the server to 60/60 s and the timer still
+  cut him off after the global 40 s. Every exercise phase used `IntervalSettings.workSeconds`.
+  Now the length of an exercise phase is `Exercise.workSeconds(default:)`:
+  - reps target → the global work interval (Settings / Preview "Cvik na opakování", 40 s default);
+  - time target → `maxSeconds` (the range's upper bound: the target to reach, and the timer
+    must not end before it), clamped to 5–300 s like the catalog validation (definitions from
+    `Catalog.workout` or the paired device are not re-validated);
+  - per-side time target → `maxSeconds` on **each** side, so the phase is 2 × `maxSeconds`. For
+    one-side-then-other exercises (side plank) "Změna strany" stays at the midpoint (refines
+    D-09), so each side gets the full time; alternating per-side holds get the same total with
+    no cue.
+  The rule lives only in the plan builder; everything else (engine, voice cues: countdown,
+  announcement, side switch; phone and watch timers; total estimate on Home / Preview;
+  catch-up and the shortened 2-round version; history planned seconds) reads `phase.duration`.
+  Nothing new is stored or synced: `LiveWorkout` and `workoutStarted` already carry the workout
+  definition, and both devices derive the same plan from it — so phone and watch must run a
+  build with this change, otherwise their phase boundaries differ. Side effect on the built-in
+  catalog: plank 40 → 45 s (30–45 s), side plank 40 → 60 s (20–30 s per side); workout A is
+  45 s longer (1155 s), workout C 60 s longer. The Settings and Preview footers say that the
+  work interval applies to rep exercises (the Preview lists this workout's timed durations).
 
 ## C. Not implemented yet (known gaps vs. PRD)
 

@@ -12,8 +12,8 @@ final class WorkoutPlanTests: XCTestCase {
         XCTAssertEqual(plan.phases.filter { $0.kind == .rest }.count, 9)
         XCTAssertEqual(plan.phases.filter { $0.kind == .roundRest }.count, 2)
         XCTAssertEqual(plan.phases.map(\.index), Array(0..<plan.phases.count))
-        // 180 + 3*(160+60) + 2*90 + 120 = 1140 s = 19 min
-        XCTAssertEqual(plan.plannedDuration, 1140)
+        // 180 + 3*(3*40 + plank 45 + 60) + 2*90 + 120 = 1155 s (plank runs its catalog 45 s, D-30)
+        XCTAssertEqual(plan.plannedDuration, 1155)
     }
 
     func testPhaseOrderAndRounds() {
@@ -41,14 +41,15 @@ final class WorkoutPlanTests: XCTestCase {
         XCTAssertEqual(plan.rounds, 2)
         XCTAssertEqual(plan.phases.filter { $0.kind == .exercise }.count, 8)
         XCTAssertEqual(plan.phases.filter { $0.kind == .roundRest }.count, 1)
-        XCTAssertEqual(plan.plannedDuration, 180 + 2 * 220 + 90 + 120)
+        // 3 x 40 + side plank 2 x 30 + 3 x 20 per round
+        XCTAssertEqual(plan.plannedDuration, 180 + 2 * 240 + 90 + 120)
     }
 
     func testZeroRestAndNoWarmUpStillEndsWithFixedStretch() {
         let iv = IntervalSettings(workSeconds: 30, restSeconds: 0, roundRestSeconds: 0, rounds: 1, warmUpSeconds: 0)
         let plan = WorkoutPlan(workout: WorkoutLibrary.workoutA, intervals: iv)
         XCTAssertEqual(plan.phases.map(\.kind), [.exercise, .exercise, .exercise, .exercise, .stretch])
-        XCTAssertEqual(plan.plannedDuration, 120 + 120)
+        XCTAssertEqual(plan.plannedDuration, 3 * 30 + 45 + 120)
     }
 
     func testSanitizedClampsValues() {
@@ -65,6 +66,6 @@ final class WorkoutPlanTests: XCTestCase {
         XCTAssertEqual(offsets[0], 0)
         XCTAssertEqual(offsets[1], 180)
         XCTAssertEqual(offsets[2], 220)
-        XCTAssertEqual(offsets.last, 1140 - 120)
+        XCTAssertEqual(offsets.last, 1155 - 120)
     }
 }

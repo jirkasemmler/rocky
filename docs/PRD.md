@@ -15,13 +15,13 @@ Cílový uživatel (v1): jeden člověk (Jiri), čeština, bez nutnosti účtu. 
 ## 3. Rozsah v1 (MVP)
 **Ano:**
 1. Tři přednastavené tréninky A, B, C (viz příloha) a rotace A, B, C podle dnů.
-2. Režim "Spustit trénink": intervalový časovač (výchozí 40 s cvičení, 20 s pauza, 90 s pauza mezi koly, 3 kola) s hlasovými pokyny v češtině.
+2. Režim "Spustit trénink": intervalový časovač (výchozí 40 s cvičení, 20 s pauza, 90 s pauza mezi koly, 3 kola) s hlasovými pokyny v češtině. Délka cvičení 40 s platí pro cviky na opakování; cviky na čas (plank, boční plank) běží podle svého času v katalogu (horní hranice rozsahu, u cviků na stranu na každou stranu, "změna strany" v polovině), viz DECISIONS D-30.
 3. Hlasové pokyny: oznámení názvu dalšího cviku, odpočet posledních 3 s, "změna cviku", "pauza", "konec kola", "konec tréninku", krátký tip na techniku (volitelně vypnutelný).
 4. Rozcvička (3 min) před tréninkem a krátké protažení po něm.
 5. Plánování: výběr dnů v týdnu a hodiny, lokální notifikace/připomínka večer.
 6. Historie: po tréninku zápis (hotovo, subjektivní náročnost 1 až 5, použitá váha činek 2/5 kg, poznámka).
 7. Progrese: po 2 týdnech doporučení "přidej opakování / zpomal spouštění / přejdi z 2 na 5 kg" podle zadané náročnosti.
-8. Nastavení: délka intervalů, počet kol, hlasitost, zapnutí/vypnutí hlasu, vibrace.
+8. Nastavení: délka intervalů (délka cvičení pro cviky na opakování), počet kol, hlasitost, zapnutí/vypnutí hlasu, vibrace.
 
 **Ne (mimo v1):** sociální funkce, platby, video cviky, vlastní editor tréninků.
 
