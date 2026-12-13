@@ -52,6 +52,8 @@ received bytes and never re-serialises them. Consequences the server must honour
 - Dates: ISO 8601 **without** fractional seconds (`2026-11-12T19:00:00Z`). The server compares
   instants, not strings.
 - `ExerciseTarget`: `{"reps":{"min":12,"max":15}}` or `{"time":{"minSeconds":30,"maxSeconds":45}}`.
+  A time target sets the length of the exercise in the app: `maxSeconds` (per side when
+  `perSide`); rep targets use the user's work interval (DECISIONS D-30).
 - `IntervalSettings` always contains `stretchSeconds: 120` (ignored on decode, D-02).
 - `Difficulty`, `DumbbellWeight` are bare integers; `UUID`s are uppercase strings.
 - Computed Swift properties (e.g. `actualSeconds`) are **not** in the payload.

@@ -53,13 +53,17 @@ struct WorkoutPreviewView: View {
                 }
             }
 
-            Section("Intervaly") {
-                Stepper("Cvik: \(intervals.workSeconds) s", value: $intervals.workSeconds, in: 20...90, step: 5)
+            Section {
+                Stepper("Cvik na opakování: \(intervals.workSeconds) s", value: $intervals.workSeconds, in: 20...90, step: 5)
                 Stepper("Pauza: \(intervals.restSeconds) s", value: $intervals.restSeconds, in: 10...60, step: 5)
                 Stepper("Pauza mezi koly: \(intervals.roundRestSeconds) s", value: $intervals.roundRestSeconds, in: 30...180, step: 15)
                 if roundsOverride == nil {
                     Stepper("Kola: \(intervals.rounds)", value: $intervals.rounds, in: 1...5)
                 }
+            } header: {
+                Text("Intervaly")
+            } footer: {
+                Text(Format.timedExercisesNote(definition.exercises))
             }
 
             Section("Činky") {

@@ -75,6 +75,29 @@ public struct Exercise: Codable, Sendable, Equatable, Identifiable, Hashable {
         self.archived = archived
     }
 
+    /// Bounds of one side of a time target (same as the catalog validation, SERVER-SPEC §4.1).
+    public static let timedSecondsRange = 5...300
+
+    /// Planned length of one work interval of this exercise (D-30).
+    ///
+    /// - Repetition target: the global `defaultWorkSeconds` (`IntervalSettings.workSeconds`).
+    /// - Time target: the catalog's `maxSeconds`, clamped to 5–300 s; doubled for per-side
+    ///   exercises so each side gets the full time ("Změna strany" falls on the midpoint for
+    ///   one-side-then-other exercises).
+    ///
+    /// Clamped here because neither `Catalog.workout(_:)` nor a workout definition received from
+    /// the paired device is validated.
+    public func workSeconds(default defaultWorkSeconds: Int) -> Int {
+        switch target {
+        case .reps:
+            return defaultWorkSeconds
+        case let .time(_, maxS):
+            let r = Self.timedSecondsRange
+            let perSideSeconds = min(max(maxS, r.lowerBound), r.upperBound)
+            return perSide ? perSideSeconds * 2 : perSideSeconds
+        }
+    }
+
     /// Czech human-readable target, e.g. "12–15 opakování", "12 na stranu", "30–45 s".
     public var targetLabel: String {
         let suffixSide = perSide ? " na stranu" : ""

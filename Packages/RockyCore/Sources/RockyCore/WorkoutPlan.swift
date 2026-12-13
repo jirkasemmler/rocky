@@ -29,6 +29,8 @@ public struct Phase: Sendable, Equatable {
 
 /// Immutable, fully expanded timeline of a workout:
 /// warm-up -> (exercise, rest)* per round with a between-rounds rest -> stretch.
+/// Exercise phases last `Exercise.workSeconds(default:)`: the global work interval for rep
+/// targets, the catalog duration for time targets (D-30).
 public struct WorkoutPlan: Sendable, Equatable {
     public let workout: Workout
     public let intervals: IntervalSettings
@@ -68,7 +70,10 @@ public struct WorkoutPlan: Sendable, Equatable {
         if n > 0 {
             for round in 1...iv.rounds {
                 for i in 0..<n {
-                    drafts.append(Draft(kind: .exercise, duration: iv.workSeconds, round: round, exerciseIndex: i))
+                    // Rep exercises share the global work interval, timed ones run their own
+                    // catalog duration (D-30).
+                    let work = workout.exercises[i].workSeconds(default: iv.workSeconds)
+                    drafts.append(Draft(kind: .exercise, duration: work, round: round, exerciseIndex: i))
                     let lastInRound = i == n - 1
                     if !lastInRound {
                         if iv.restSeconds > 0 {

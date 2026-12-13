@@ -164,10 +164,10 @@ final class WorkoutEngineTests: XCTestCase {
         e.start(at: t0)
         let ev = e.update(at: t0 + 2000)
         XCTAssertEqual(e.status, .finished)
-        XCTAssertEqual(ev.last, .finished(at: t0 + 1140))
+        XCTAssertEqual(ev.last, .finished(at: t0 + 1155))
         XCTAssertEqual(e.completedExerciseChecks.count, 12)
         XCTAssertEqual(e.completedRounds, [1, 2, 3])
-        XCTAssertEqual(e.snapshot(at: t0 + 3000).totalElapsed, 1140)
+        XCTAssertEqual(e.snapshot(at: t0 + 3000).totalElapsed, 1155)
     }
 
     func testSkippedExerciseIsNotAutoChecked() {
@@ -183,13 +183,13 @@ final class WorkoutEngineTests: XCTestCase {
     func testSnapshotRoundAndNext() {
         var e = WorkoutEngine(plan: plan)
         e.start(at: t0)
-        e.update(at: t0 + 180 + 220 + 90 + 5) // round 2 squat
-        let s = e.snapshot(at: t0 + 495)
+        e.update(at: t0 + 180 + 225 + 90 + 5) // round 2 squat (round 1: 3 x 40 + plank 45 + 3 x 20)
+        let s = e.snapshot(at: t0 + 500)
         XCTAssertEqual(s.round, 2)
         XCTAssertEqual(s.totalRounds, 3)
         XCTAssertEqual(s.currentExercise?.id, "squat")
         XCTAssertEqual(s.nextExercise?.id, "push-up")
-        XCTAssertEqual(s.plannedRemaining, 1140 - 495, accuracy: 1e-9)
+        XCTAssertEqual(s.plannedRemaining, 1155 - 500, accuracy: 1e-9)
     }
 
     func testTimerAccuracyWithin200msAt100msTicks() {

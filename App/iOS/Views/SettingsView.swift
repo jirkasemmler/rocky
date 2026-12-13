@@ -42,8 +42,9 @@ struct SettingsView: View {
                 Text("Když máš dluh, připomínky chodí každý den, i ve dny volna: v nastavený čas, po hodině a po dvou, nejpozději v čas „Nejpozději“. Přepínač se týká jen běžných tréninkových dnů bez dluhu.")
             }
 
-            Section("Intervaly") {
-                Stepper("Cvik: \(draft.intervals.workSeconds) s", value: $draft.intervals.workSeconds, in: 20...90, step: 5)
+            Section {
+                Stepper("Cvik na opakování: \(draft.intervals.workSeconds) s",
+                        value: $draft.intervals.workSeconds, in: 20...90, step: 5)
                 Stepper("Pauza: \(draft.intervals.restSeconds) s", value: $draft.intervals.restSeconds, in: 10...60, step: 5)
                 Stepper("Pauza mezi koly: \(draft.intervals.roundRestSeconds) s",
                         value: $draft.intervals.roundRestSeconds, in: 30...180, step: 15)
@@ -51,6 +52,10 @@ struct SettingsView: View {
                 Stepper("Rozcvička: \(Format.clock(TimeInterval(draft.intervals.warmUpSeconds)))",
                         value: $draft.intervals.warmUpSeconds, in: 0...600, step: 30)
                 LabeledContent("Protažení", value: "\(Format.clock(TimeInterval(IntervalSettings.stretchSeconds))) (vždy)")
+            } header: {
+                Text("Intervaly")
+            } footer: {
+                Text(Format.timedExercisesNote)
             }
 
             Section {
